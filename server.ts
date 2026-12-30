@@ -357,9 +357,9 @@ async function createApp() {
   app.post('/api/analyze', async (req, res) => {
     const { text, targetPlatform = 'all', language = 'en' } = req.body ?? {};
 
-    if (typeof text !== 'string' || text.trim().length < 10) {
+    if (typeof text !== 'string' || text.trim().length < 3) {
       return res.status(400).json({
-        error: 'Please provide at least 10 characters of copy to analyze.',
+        error: 'Please provide at least 3 characters of copy to analyze.',
         code: 'INVALID_INPUT',
       });
     }
@@ -471,9 +471,9 @@ For highlights, quote exact substrings from the user's input text in "excerpt" s
       language = 'en',
     } = req.body ?? {};
 
-    if (typeof text !== 'string' || text.trim().length < 10) {
+    if (typeof text !== 'string' || text.trim().length < 3) {
       return res.status(400).json({
-        error: 'Please provide at least 10 characters to transmute.',
+        error: 'Please provide at least 3 characters to transmute.',
         code: 'INVALID_INPUT',
       });
     }

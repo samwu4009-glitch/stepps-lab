@@ -112,11 +112,11 @@ export function TransmuterWorkspace({
       return;
     }
 
-    if (trimmed.length < 10) {
+    if (trimmed.length < 3) {
       setErrorMsg(
         language === 'en'
-          ? 'Please enter at least 10 characters to transmute.'
-          : '请至少输入 10 个字符后再进行跨平台转译。'
+          ? 'Please enter at least 3 characters to transmute.'
+          : '请至少输入 3 个字符后再进行跨平台转译。'
       );
       return;
     }
