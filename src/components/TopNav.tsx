@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { UserRound } from 'lucide-react';
 import { UI_COPY, type Language, type RouteId } from '../data/steppsData';
 
 interface TopNavProps {
@@ -10,6 +11,12 @@ interface TopNavProps {
   onToggleApiMode: () => void;
   language: Language;
   onChangeLanguage: (lang: Language) => void;
+  authReady: boolean;
+  authConfigured: boolean;
+  userEmail: string | null;
+  onOpenAuth: () => void;
+  onOpenPasswordChange: () => void;
+  onSignOut: () => void;
 }
 
 const LANGUAGES: { id: Language; label: string; ariaLabel: string }[] = [
@@ -26,9 +33,44 @@ export function TopNav({
   onToggleApiMode,
   language,
   onChangeLanguage,
+  authReady,
+  authConfigured,
+  userEmail,
+  onOpenAuth,
+  onOpenPasswordChange,
+  onSignOut,
 }: TopNavProps) {
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const popoverRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+
+  const accountCopy = {
+    en: {
+      signIn: 'Sign in',
+      unavailable: 'History unavailable',
+      history: 'My history',
+      password: 'Set password',
+      signOut: 'Sign out',
+      loading: 'Checking account…',
+    },
+    'zh-CN': {
+      signIn: '登录',
+      unavailable: '历史未配置',
+      history: '个人历史',
+      password: '设置密码',
+      signOut: '退出登录',
+      loading: '正在检查账号…',
+    },
+    'zh-TW': {
+      signIn: '登入',
+      unavailable: '歷史未設定',
+      history: '個人歷史',
+      password: '設定密碼',
+      signOut: '登出',
+      loading: '正在檢查帳號…',
+    },
+  }[language];
 
   const navItems: { id: RouteId; label: string }[] = [
     { id: 'overview', label: UI_COPY.nav.overview[language] },
@@ -38,17 +80,20 @@ export function TopNav({
 
   useEffect(() => {
     function handleOutside(event: MouseEvent) {
-      if (
-        popoverRef.current &&
-        !popoverRef.current.contains(event.target as Node)
-      ) {
+      if (!popoverRef.current?.contains(event.target as Node)) {
         setPopoverOpen(false);
+      }
+      if (!accountRef.current?.contains(event.target as Node)) {
+        setAccountOpen(false);
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setPopoverOpen(false);
+      if (event.key === 'Escape') {
+        setPopoverOpen(false);
+        setAccountOpen(false);
+      }
     }
-    if (popoverOpen) {
+    if (popoverOpen || accountOpen) {
       document.addEventListener('mousedown', handleOutside);
       document.addEventListener('keydown', handleKeyDown);
     }
@@ -56,7 +101,7 @@ export function TopNav({
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [popoverOpen]);
+  }, [popoverOpen, accountOpen]);
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-[#141413]/10 bg-[#F7F6F2]/90 backdrop-blur-md">
@@ -105,6 +150,76 @@ export function TopNav({
 
         {/* Zone 3: Pill Language Switcher & API Status Pill */}
         <div className="flex max-w-full flex-wrap items-center justify-end gap-2.5 sm:flex-nowrap sm:gap-3.5">
+          <div ref={accountRef} className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                if (!authConfigured || !authReady) return;
+                if (userEmail) setAccountOpen((prev) => !prev);
+                else onOpenAuth();
+              }}
+              disabled={!authConfigured || !authReady}
+              title={
+                !authConfigured
+                  ? accountCopy.unavailable
+                  : !authReady
+                    ? accountCopy.loading
+                    : userEmail ?? accountCopy.signIn
+              }
+              aria-expanded={accountOpen}
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-[#141413]/10 bg-white/85 px-3 text-[12px] font-medium text-[#141413] transition-colors hover:border-[#141413]/25 hover:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <UserRound size={15} aria-hidden="true" />
+              <span className="max-w-[96px] truncate sm:max-w-[132px]">
+                {!authConfigured
+                  ? accountCopy.unavailable
+                  : !authReady
+                    ? accountCopy.loading
+                    : userEmail
+                      ? userEmail.split('@')[0]
+                      : accountCopy.signIn}
+              </span>
+            </button>
+
+            {accountOpen && userEmail && (
+              <div className="glass-tier-card absolute right-0 mt-3 w-64 rounded-2xl p-3">
+                <p className="truncate px-3 py-2 text-[11px] text-[#77766F]">
+                  {userEmail}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountOpen(false);
+                    onNavigate('history');
+                  }}
+                  className="min-h-11 w-full rounded-xl px-3 text-left text-[13px] font-medium text-[#33322D] hover:bg-[#F0EEE8]"
+                >
+                  {accountCopy.history}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountOpen(false);
+                    onOpenPasswordChange();
+                  }}
+                  className="min-h-11 w-full rounded-xl px-3 text-left text-[13px] font-medium text-[#33322D] hover:bg-[#F0EEE8]"
+                >
+                  {accountCopy.password}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountOpen(false);
+                    onSignOut();
+                  }}
+                  className="min-h-11 w-full rounded-xl px-3 text-left text-[13px] font-medium text-[#8D3A32] hover:bg-red-50"
+                >
+                  {accountCopy.signOut}
+                </button>
+              </div>
+            )}
+          </div>
+
           {/* Pill Language Switcher (EN / 简 / 繁) */}
           <div
             role="group"

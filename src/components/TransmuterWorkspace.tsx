@@ -18,6 +18,7 @@ import {
   WORKSPACE_COPY,
   type TransmuteResult,
 } from '../data/workspaceData';
+import type { SaveHistoryInput } from '../data/history';
 import { PlatformBrandIcon } from './PlatformBrandIcon';
 import { WorkspaceEmptyState } from './WorkspaceEmptyState';
 import { apiUrl } from '../api';
@@ -29,6 +30,7 @@ interface TransmuterWorkspaceProps {
   onToggleApiMode: (next: boolean) => void;
   sharedDraft: string;
   onDraftChange: (text: string) => void;
+  onSaveHistory?: (input: SaveHistoryInput) => Promise<void>;
 }
 
 export function TransmuterWorkspace({
@@ -38,6 +40,7 @@ export function TransmuterWorkspace({
   onToggleApiMode,
   sharedDraft,
   onDraftChange,
+  onSaveHistory,
 }: TransmuterWorkspaceProps) {
   const [selectedPresetId, setSelectedPresetId] = useState<string>(
     DEMO_PRESETS[0].id
@@ -46,7 +49,9 @@ export function TransmuterWorkspace({
     'editorial'
   );
   const [loading, setLoading] = useState(false);
+  const [savingDraft, setSavingDraft] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [historySaveMessage, setHistorySaveMessage] = useState<string | null>(null);
   const [liveOutput, setLiveOutput] = useState<{
     result: TransmuteResult;
     text: string;
@@ -85,10 +90,49 @@ export function TransmuterWorkspace({
     onDraftChange(found.draft[language]);
     setLiveOutput(null);
     setErrorMsg(null);
+    setHistorySaveMessage(null);
+  }
+
+  async function handleSaveDraft() {
+    if (!onSaveHistory) return;
+    const trimmed = sharedDraft.trim();
+    setErrorMsg(null);
+    setHistorySaveMessage(null);
+    if (trimmed.length < 3) {
+      setErrorMsg(
+        language === 'en'
+          ? 'Please enter at least 3 characters before saving a draft.'
+          : '请至少输入 3 个字符后再保存草稿。'
+      );
+      return;
+    }
+
+    setSavingDraft(true);
+    try {
+      await onSaveHistory({ kind: 'draft', sourceText: trimmed, language });
+      setHistorySaveMessage(
+        language === 'en'
+          ? 'Draft saved to your account history.'
+          : language === 'zh-TW'
+            ? '草稿已儲存至個人歷史。'
+            : '草稿已保存到个人历史。'
+      );
+    } catch (error) {
+      setHistorySaveMessage(
+        language === 'en'
+          ? `Draft could not be saved: ${error instanceof Error ? error.message : 'Unknown error'}`
+          : language === 'zh-TW'
+            ? `草稿無法儲存：${error instanceof Error ? error.message : '未知錯誤'}`
+            : `草稿无法保存：${error instanceof Error ? error.message : '未知错误'}`
+      );
+    } finally {
+      setSavingDraft(false);
+    }
   }
 
   async function handleTransmute() {
     setErrorMsg(null);
+    setHistorySaveMessage(null);
     const trimmed = sharedDraft.trim();
 
     if (!apiConnected) {
@@ -147,7 +191,36 @@ export function TransmuterWorkspace({
             : `Transmutation failed (HTTP ${res.status}).`;
         setErrorMsg(msg);
       } else if (data) {
-        setLiveOutput({ result: data as unknown as TransmuteResult, text: trimmed, language, tone });
+        const result = data as unknown as TransmuteResult;
+        setLiveOutput({ result, text: trimmed, language, tone });
+        if (onSaveHistory) {
+          try {
+            await onSaveHistory({
+              kind: 'transmute',
+              sourceText: trimmed,
+              language,
+              result,
+              tone,
+            });
+            setHistorySaveMessage(
+              language === 'en'
+                ? 'Saved to your account history.'
+                : language === 'zh-TW'
+                  ? '已儲存至個人歷史。'
+                  : '已保存到个人历史。'
+            );
+          } catch (error) {
+            setHistorySaveMessage(
+              language === 'en'
+                ? `Adaptation succeeded, but history could not be saved: ${error instanceof Error ? error.message : 'Unknown error'}`
+                : language === 'zh-TW'
+                  ? `轉譯完成，但無法儲存歷史：${error instanceof Error ? error.message : '未知錯誤'}`
+                  : `转译已完成，但无法保存历史：${error instanceof Error ? error.message : '未知错误'}`
+            );
+          }
+        } else {
+          setHistorySaveMessage(null);
+        }
       } else {
         setErrorMsg('Empty response from /api/transmute.');
       }
@@ -250,7 +323,10 @@ export function TransmuterWorkspace({
           <div className="mt-5">
             <textarea
               value={sharedDraft}
-              onChange={(e) => onDraftChange(e.target.value)}
+              onChange={(e) => {
+                setHistorySaveMessage(null);
+                onDraftChange(e.target.value);
+              }}
               rows={4}
               maxLength={5000}
               aria-label={analyzerCopy.inputPlaceholder[language]}
@@ -286,7 +362,7 @@ export function TransmuterWorkspace({
 
               <button
                 type="button"
-                disabled={loading}
+                disabled={loading || savingDraft}
                 onClick={handleTransmute}
                 className="inline-flex min-h-[46px] max-w-full flex-wrap items-center justify-center gap-2.5 rounded-full bg-[#141413] px-5 py-3 text-center text-[14px] leading-tight font-semibold text-[#F7F6F2] transition-colors duration-200 hover:bg-[#343430] disabled:opacity-50"
               >
@@ -302,6 +378,25 @@ export function TransmuterWorkspace({
                   </>
                 )}
               </button>
+              {onSaveHistory && (
+                <button
+                  type="button"
+                  disabled={loading || savingDraft}
+                  onClick={() => void handleSaveDraft()}
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[#141413]/15 bg-white px-4 py-2.5 text-[12px] font-semibold text-[#4E4D47] transition-colors hover:border-[#141413]/35 hover:text-[#141413] disabled:cursor-wait disabled:opacity-50"
+                >
+                  {savingDraft ? (
+                    <Loader2 size={14} className="animate-spin" />
+                  ) : (
+                    <Bookmark size={14} />
+                  )}
+                  {language === 'en'
+                    ? 'Save draft'
+                    : language === 'zh-TW'
+                      ? '儲存草稿'
+                      : '保存草稿'}
+                </button>
+              )}
             </div>
           </div>
 
@@ -338,6 +433,14 @@ export function TransmuterWorkspace({
                 </button>
               ) : null}
             </div>
+          )}
+          {historySaveMessage && (
+            <p
+              role="status"
+              className="mt-3 rounded-xl border border-[#141413]/8 bg-white/75 px-3.5 py-2.5 text-[12px] leading-relaxed text-[#5C5B57]"
+            >
+              {historySaveMessage}
+            </p>
           )}
         </div>
 

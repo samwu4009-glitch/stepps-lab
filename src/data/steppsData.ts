@@ -1,5 +1,5 @@
 export type Language = 'en' | 'zh-CN' | 'zh-TW';
-export type RouteId = 'overview' | 'analyzer' | 'transmuter';
+export type RouteId = 'overview' | 'analyzer' | 'transmuter' | 'history';
 export type PlatformId = 'xhs' | 'douyin' | 'x' | 'instagram' | 'facebook';
 
 export interface PlatformScore {
