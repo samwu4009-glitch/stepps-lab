@@ -293,9 +293,9 @@ function parseCompletionJson(raw: string): unknown {
   }
 }
 
-async function startServer() {
+async function createApp() {
   const app = express();
-  if (process.env.TRUST_PROXY === 'true') {
+  if (process.env.TRUST_PROXY === 'true' || process.env.VERCEL === '1') {
     app.set('trust proxy', 1);
   }
 
@@ -373,7 +373,7 @@ async function startServer() {
     if (!getDeepSeekConfig() && !getGeminiClient()) {
       return res.status(503).json({
         error:
-          'No API key is configured. Add DEEPSEEK_API_KEY or GEMINI_API_KEY to your local .env file, then restart the server.',
+          'No API key is configured. Add DEEPSEEK_API_KEY or GEMINI_API_KEY to the server environment.',
         code: 'MISSING_API_KEY',
       });
     }
@@ -487,7 +487,7 @@ For highlights, quote exact substrings from the user's input text in "excerpt" s
     if (!getDeepSeekConfig() && !getGeminiClient()) {
       return res.status(503).json({
         error:
-          'No API key is configured. Add DEEPSEEK_API_KEY or GEMINI_API_KEY to your local .env file, then restart the server.',
+          'No API key is configured. Add DEEPSEEK_API_KEY or GEMINI_API_KEY to the server environment.',
         code: 'MISSING_API_KEY',
       });
     }
@@ -621,25 +621,32 @@ Avoid generic clickbait clichés. Keep the complete response under 500 words. Li
     }
   });
 
-  // Vite dev middleware or static dist serving
-  if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
-    });
-    app.use(vite.middlewares);
-  } else {
-    const distPath = path.resolve(__dirname, 'dist');
-    app.use(express.static(distPath));
-    app.get('*', (_req, res) => {
-      res.sendFile(path.join(distPath, 'index.html'));
-    });
+  if (process.env.VERCEL !== '1') {
+    if (process.env.NODE_ENV !== 'production') {
+      const { createServer: createViteServer } = await import('vite');
+      const vite = await createViteServer({
+        server: { middlewareMode: true },
+        appType: 'spa',
+      });
+      app.use(vite.middlewares);
+    } else {
+      const distPath = path.resolve(__dirname, 'dist');
+      app.use(express.static(distPath));
+      app.get('*', (_req, res) => {
+        res.sendFile(path.join(distPath, 'index.html'));
+      });
+    }
   }
 
+  return app;
+}
+
+const app = await createApp();
+
+export default app;
+
+if (process.env.VERCEL !== '1') {
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`STEPPS / LAB server listening on http://0.0.0.0:${PORT}`);
   });
 }
-
-startServer();

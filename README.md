@@ -47,13 +47,13 @@ npm run dev
 
 本地地址：`http://localhost:3000`。
 
-## GitHub Pages 与 Render 部署
+## GitHub Pages 与 Vercel 部署
 
-GitHub Pages 只能托管静态前端，不能运行 Express。实时 AI 功能需要独立 API 服务。
+GitHub Pages 托管静态前端；Vercel 托管 Express API。DeepSeek 密钥只保存在 Vercel 服务端环境变量中。
 
-1. 使用仓库中的 `render.yaml` 在 Render 创建 Blueprint。为 API 服务设置 `DEEPSEEK_API_KEY`，并将 `ALLOWED_ORIGINS` 设为 `https://samwu4009-glitch.github.io`。不要把 API 密钥放入前端、GitHub Actions 变量或 Git 仓库。
+1. 在 Vercel 导入此 GitHub 仓库，使用默认根目录和 Vite 构建设置。为项目添加 `DEEPSEEK_API_KEY`，并将 `ALLOWED_ORIGINS` 设为 `https://samwu4009-glitch.github.io`。不要把 API 密钥放入前端、GitHub Actions 变量或 Git 仓库。
 2. 在 GitHub 仓库 **Settings → Pages** 中将部署来源设为 **GitHub Actions**。
-3. 在 **Settings → Secrets and variables → Actions → Variables** 中添加 `VITE_API_BASE_URL`，值为 Render API 服务的根 URL，例如 `https://stepps-lab-api.onrender.com`。
-4. 推送到 `main` 分支，或手动运行 **Deploy to GitHub Pages** 工作流。
+3. 在 **Settings → Secrets and variables → Actions → Variables** 中添加 `VITE_API_BASE_URL`，值为 Vercel 项目的根 URL（例如 `https://stepps-lab-api.vercel.app`）。
+4. 重新运行 **Deploy to GitHub Pages** 工作流，使前端连接 Vercel API。
 
-网站地址为 `https://samwu4009-glitch.github.io/stepps-lab/`。如果未设置 `VITE_API_BASE_URL`，网站会停留在演示模式。API 对每个 IP 限制每分钟最多 10 次 AI 请求；Render 免费服务可能在空闲时休眠，模型调用也可能产生费用。
+网站地址为 `https://samwu4009-glitch.github.io/stepps-lab/`。如果未设置 `VITE_API_BASE_URL`，网站会停留在演示模式。API 对每个 IP 限制每分钟最多 10 次 AI 请求；DeepSeek 模型调用可能产生费用。
