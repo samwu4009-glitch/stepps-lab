@@ -1,0 +1,6 @@
+{
+  "name": "STEPPS Engine",
+  "description": "AI-powered social media viral copy analyzer and cross-platform transmuter grounded in Jonah Berger's STEPPS Contagion Theory.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

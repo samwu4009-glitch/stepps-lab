@@ -1,0 +1,151 @@
+import { useState, useEffect, useCallback } from 'react';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { TopNav } from './components/TopNav';
+import { HeroSection } from './components/HeroSection';
+import { SteppsMatrix } from './components/SteppsMatrix';
+import { PlatformSpectrum } from './components/PlatformSpectrum';
+import { AnalyzerWorkspace } from './components/AnalyzerWorkspace';
+import { TransmuterWorkspace } from './components/TransmuterWorkspace';
+import { Footer } from './components/Footer';
+import type { Language, RouteId } from './data/steppsData';
+import { DEMO_PRESETS } from './data/workspaceData';
+import { API_MODE_AVAILABLE, apiUrl } from './api';
+
+function getRouteFromPath(pathname: string): RouteId {
+  const clean = pathname.replace(/\/+$/, '').toLowerCase();
+  if (clean.endsWith('/analyzer')) return 'analyzer';
+  if (clean.endsWith('/transmuter')) return 'transmuter';
+  return 'overview';
+}
+
+function getPathForRoute(route: RouteId): string {
+  const basePath = import.meta.env.BASE_URL.replace(/\/+$/, '');
+  if (route === 'overview') return import.meta.env.BASE_URL;
+  return `${basePath}/${route}`;
+}
+
+export default function App() {
+  const [activeRoute, setActiveRoute] = useState<RouteId>(() =>
+    getRouteFromPath(window.location.pathname)
+  );
+  const [apiConnected, setApiConnected] = useState(false);
+  const [language, setLanguage] = useState<Language>('en');
+  const [sharedDraft, setSharedDraft] = useState<string>(
+    DEMO_PRESETS[0].draft.en
+  );
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  useEffect(() => {
+    if (!API_MODE_AVAILABLE) {
+      setApiConnected(false);
+      return;
+    }
+
+    let cancelled = false;
+    fetch(apiUrl('/api/health'))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!cancelled && (data?.apiConfigured || data?.geminiConfigured)) {
+          setApiConnected(true);
+        }
+      })
+      .catch(() => {
+        // Stay in Demo Mode if backend health check is unavailable
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setActiveRoute(getRouteFromPath(window.location.pathname));
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const handleNavigate = useCallback((route: RouteId) => {
+    setActiveRoute(route);
+    const targetPath = getPathForRoute(route);
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState({ route }, '', targetPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleSendToTransmuter = useCallback(
+    (text: string) => {
+      setSharedDraft(text);
+      handleNavigate('transmuter');
+    },
+    [handleNavigate]
+  );
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col bg-[#F7F6F2] text-[#141413]">
+        <TopNav
+          activeRoute={activeRoute}
+          onNavigate={handleNavigate}
+          apiConnected={apiConnected}
+          apiModeAvailable={API_MODE_AVAILABLE}
+          onToggleApiMode={() => setApiConnected((prev) => !prev)}
+          language={language}
+          onChangeLanguage={setLanguage}
+        />
+
+        <main className="flex-1">
+          <AnimatePresence mode="wait">
+            {activeRoute === 'overview' && (
+              <motion.div
+                key="overview"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8, scale: 0.995 }}
+                transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <HeroSection onNavigate={handleNavigate} language={language} />
+                <SteppsMatrix language={language} />
+                <PlatformSpectrum
+                  onNavigate={handleNavigate}
+                  language={language}
+                />
+              </motion.div>
+            )}
+
+            {activeRoute === 'analyzer' && (
+              <AnalyzerWorkspace
+                key="analyzer"
+                language={language}
+                apiConnected={apiConnected}
+                apiModeAvailable={API_MODE_AVAILABLE}
+                onToggleApiMode={setApiConnected}
+                sharedDraft={sharedDraft}
+                onDraftChange={setSharedDraft}
+                onSendToTransmuter={handleSendToTransmuter}
+              />
+            )}
+
+            {activeRoute === 'transmuter' && (
+              <TransmuterWorkspace
+                key="transmuter"
+                language={language}
+                apiConnected={apiConnected}
+                apiModeAvailable={API_MODE_AVAILABLE}
+                onToggleApiMode={setApiConnected}
+                sharedDraft={sharedDraft}
+                onDraftChange={setSharedDraft}
+              />
+            )}
+          </AnimatePresence>
+        </main>
+
+        <Footer onNavigate={handleNavigate} language={language} />
+      </div>
+    </MotionConfig>
+  );
+}
