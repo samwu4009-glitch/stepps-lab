@@ -186,7 +186,7 @@ async function createDeepSeekJsonCompletion(
   const choice = data?.choices?.[0];
   if (choice?.finish_reason === 'length') {
     throw Object.assign(
-      new Error('The AI response exceeded its output limit. Please retry.'),
+      new Error('AI response exceeded the output limit. Try a shorter input.'),
       { status: 502 }
     );
   }
@@ -386,7 +386,7 @@ async function createApp() {
 
     try {
       const raw = await createConfiguredJsonCompletion({
-        maxOutputTokens: 4096,
+        maxOutputTokens: 1800,
         system_instruction: `You are an editorial behavioral copy strategist specializing in Jonah Berger's STEPPS Contagion Theory (Social Currency, Triggers, Emotion, Public, Practical Value, Stories).
 Analyze the user's draft copy for ${platformHint}.
 Respond strictly in JSON matching the schema. All explanatory text (verdict, diagnoses, notes, suggestions, rewrittenHook) MUST be written in ${outLang}.
