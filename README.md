@@ -1,45 +1,62 @@
 # STEPPS Engine · 传播文案实验室
 
-STEPPS Engine 是一个帮助创作者和团队分析社交文案传播动因，并将同一核心观点适配到不同平台的实验室。它把 STEPPS 理论、五个平台的表达参考、AI 分析与跨平台改写放在一个工作流中。
+STEPPS Engine 是一个面向内容创作者、营销人员和产品团队的社交文案分析与改写工具。它帮助用户拆解一段内容可能促使他人分享的原因，并将同一个核心观点改写成适合不同社交平台的信息结构。
 
-## 网站目的与理论
+网站包含理论概览、文案分析器和跨平台转译器。分析结果用于辅助思考和编辑，不是对传播表现的承诺。
 
-网站采用 Jonah Berger 在《疯传》（*Contagious: Why Things Catch On*）中提出的 STEPPS 六项原则，作为观察内容分享动机的分析框架：
+## 建立目的
 
-| 原则 | 关注的问题 |
-| --- | --- |
-| **S — Social Currency（社交货币）** | 分享是否能体现见识、品味或圈层认同？ |
-| **T — Triggers（诱因触发）** | 日常场景或线索能否让人自然想起内容？ |
-| **E — Emotion（情绪）** | 内容是否引发有意义、足以推动行动的情绪？ |
-| **P — Public（公开可见）** | 行为或观点是否容易被看见、模仿和讨论？ |
-| **P — Practical Value（实用价值）** | 读者是否能获得具体、可信、可执行的帮助？ |
-| **S — Stories（故事叙事）** | 观点是否放在容易记忆和复述的情境中？ |
+创作和运营中常见的问题不是“缺少文案”，而是难以判断一段内容为什么值得分享、哪里不够清楚，以及同一观点为什么不能直接照搬到所有平台。
 
-网站的目标不是承诺内容走红，而是帮助用户有条理地发现文案优势、信息缺口和表达摩擦，再根据小红书、抖音、X、Instagram、Facebook 的常见内容结构调整表达。平台参考是编辑启发，不代表平台官方规则，也应结合目标受众和实际数据验证。
+STEPPS Engine 将传播动因分析、句子级诊断和平台化改写放在同一工作流程中，帮助用户：
 
-## 使用方式
+- 识别文案中值得保留的亮点和可能造成阅读阻力的部分。
+- 检查内容是否提供了读者愿意分享的理由。
+- 将一个核心观点调整为不同平台更常见的表达节奏和内容结构。
+- 把 AI 建议作为编辑起点，再结合事实、受众反馈和实际数据自行判断。
 
-1. 在**概览**页浏览 STEPPS 原则与各平台表达参考；下方的介绍区也说明工作流程、技术和数据处理方式。
-2. 在**分析器**中选择示例或输入自己的草稿，选择目标平台后运行分析。实时结果包括综合分数、六维诊断、文本亮点/摩擦点和开篇建议。
-3. 在**转译器**中输入核心观点，选择编辑质感、锐利短促或温润叙事语气，生成五个平台的标题、正文或互动提示，并分别复制。
-4. 演示模式展示仓库内的精选样例。自定义分析和转译需要配置服务端 AI API；个人历史记录需要已配置 Supabase 并登录受邀账号。
-5. 已登录用户可在工作台独立保存草稿；成功完成的实时分析和转译也会自动写入**个人历史**，可查看完整结果、重新打开草稿或删除记录。
+## 理论依据：STEPPS
 
-## 项目资料与数据库
+网站使用 Jonah Berger 在《疯传》（*Contagious: Why Things Catch On*）中提出的六项传播原则，作为分析内容分享动机的参考框架：
 
-- `src/data/steppsData.ts`：前端随包提供的 STEPPS 六原则和平台资料，保证未配置数据库时概览仍可用。
-- `src/data/workspaceData.ts`：三种语言的界面文案与示例输入、分析及转译结果。
-- `supabase/migrations/20260714000000_initial_schema.sql`：创建公开只读的理论/平台参考表和个人历史表，并启用行级安全策略（RLS）。
-- `supabase/seed.sql`：初始化六项 STEPPS 原则及五个平台的中英文参考资料。
+| 原则 | 含义 | 分析时可以思考 |
+| --- | --- | --- |
+| **S — Social Currency（社交货币）** | 分享内容能让分享者显得有见识、有品味，或获得圈层认同。 | 读者转发它时，能表达什么身份、品味或独到发现？ |
+| **T — Triggers（触发器）** | 日常场景、事物或事件能自然唤起人们对内容的联想。 | 哪个高频时刻或生活线索会让人想起这个观点？ |
+| **E — Emotion（情绪）** | 有意义的情绪反应可以推动注意、讨论和分享。 | 内容希望读者产生什么真实感受？表达是否有依据？ |
+| **P — Public（公开性）** | 容易被看见和模仿的行为更容易扩散。 | 旁人能否观察、理解并复现这个行为或观点？ |
+| **P — Practical Value（实用价值）** | 具体、可信、可执行的信息能给读者带来帮助。 | 读者看完后可以做什么？建议是否足够明确？ |
+| **S — Stories（故事）** | 情境和行动组成的叙事能让观点更容易被记住和转述。 | 故事是否自然承载观点，并让读者愿意讲给别人听？ |
 
-参考资料允许匿名读取，客户端没有写入权限；资料更新由项目管理员在 Supabase SQL Editor 执行。用户历史按 `auth.uid()` 限制读取、写入和删除，每个账号不能读取其他账号的记录。前端只使用 Supabase URL 和公开 anon/publishable key，**不需要也不应把 service-role key 放入浏览器、GitHub Pages 或仓库**。
+STEPPS 是分析和改写内容的参考框架，不是保证内容走红的公式，也不代表任何社交平台的官方推荐规则。网站中的分数与建议属于 AI 辅助判断，应结合具体受众、品牌语气和平台数据使用。
+
+## 如何使用
+
+1. **浏览概览**：了解 STEPPS 六项原则，以及五个平台的常见表达方式。
+2. **分析文案**：打开分析器，选择一个示例或输入自己的草稿，选择目标平台并运行分析。结果包括综合分数、六项动因诊断、文本亮点与摩擦点，以及开篇改写建议。
+3. **转译到平台**：打开转译器，输入核心观点，选择编辑质感、锐利短促或温润叙事语气，生成五个平台的标题、正文、钩子或互动提示；可以分别复制结果。
+4. **编辑并验证**：检查 AI 生成内容的事实、语气和上下文，再根据目标受众反馈和真实发布数据继续调整。
+
+未配置实时 API 时，网站仍可浏览内置示例；自定义文案的实时分析和转译需要后端服务正常运行。
+
+## 覆盖的平台
+
+网站目前提供以下平台的表达参考和内容转译：
+
+- **小红书**：第一人称体验、分点清单、实用细节和收藏价值。
+- **抖音**：快速开场、短句口播、持续推进的信息节奏和明确互动。
+- **X**：精炼观点、理由或证据，以及便于讨论的表达。
+- **Instagram**：视觉封面、聚焦主题的说明文字和连贯的图文结构。
+- **Facebook**：有上下文的个人或社区故事，以及自然展开的讨论。
+
+这些描述是编辑参考，不是对平台算法或受众行为的保证。
 
 ## 技术架构
 
-- **前端**：React 19、TypeScript、Vite、Tailwind CSS 4、Framer Motion。
-- **AI API**：Node.js、Express，部署在 Vercel；DeepSeek 密钥仅保存在服务端环境变量中。
-- **身份认证与数据**：Supabase Auth、Postgres 和 RLS；账号由管理员邀请，不提供公开注册界面。
-- **静态网站托管**：GitHub Actions 构建并发布到 GitHub Pages。
+- **前端网站**：React 19、TypeScript、Vite、Tailwind CSS 4 和 Framer Motion。
+- **API 服务**：Node.js 与 Express。浏览器将实时请求发送至服务端，由服务端调用 AI 模型；模型密钥不放入前端代码。
+- **AI 模型**：主要使用 DeepSeek；代码也保留可选的 Gemini 提供方。
+- **网站托管**：GitHub Actions 构建静态前端并发布至 GitHub Pages；Express API 部署至 Vercel。
 
 ## 本地运行
 
@@ -49,7 +66,7 @@ STEPPS Engine 是一个帮助创作者和团队分析社交文案传播动因，
 npm ci
 ```
 
-将 `.env.example` 复制为 `.env`，只在本机 `.env` 中填写服务端 AI 密钥和（如已创建 Supabase 项目）Supabase 公共配置，再运行：
+将 `.env.example` 复制为 `.env`，只在本机 `.env` 中配置服务端 AI API 密钥，然后运行：
 
 ```sh
 npm run dev
@@ -57,21 +74,11 @@ npm run dev
 
 本地地址：`http://localhost:3000`。
 
-## 配置 Supabase
+## GitHub Pages 与 Vercel 部署
 
-当前仓库包含迁移和初始资料，但没有绑定任何 Supabase 项目。要启用登录和云端历史：
+1. 在 Vercel 导入此 GitHub 仓库并部署 Express API。设置服务端环境变量 `DEEPSEEK_API_KEY`，并将 `ALLOWED_ORIGINS` 设为 `https://samwu4009-glitch.github.io`。不要将 AI 密钥放入前端、GitHub Actions 变量或 Git 仓库。
+2. 在 GitHub 仓库 **Settings → Pages** 中将部署来源设为 **GitHub Actions**。
+3. 在仓库 **Settings → Secrets and variables → Actions → Variables** 中设置 `VITE_API_BASE_URL`，值为 Vercel API 根 URL（例如 `https://stepps-lab-api.vercel.app`）。
+4. 运行 **Deploy to GitHub Pages** 工作流。网站地址为 `https://samwu4009-glitch.github.io/stepps-lab/`。
 
-1. 创建 Supabase 项目，在 SQL Editor 中按顺序执行 `supabase/migrations/20260714000000_initial_schema.sql` 和 `supabase/seed.sql`。
-2. 在 Authentication 设置中关闭公开用户注册。通过 Supabase Dashboard 的用户管理界面邀请账号；受邀用户可使用登录窗口的密码重设入口设定密码。
-3. 在 Authentication URL Configuration 中将网站地址设为 `https://samwu4009-glitch.github.io/stepps-lab/`，并将该地址加入允许的重定向 URL。
-4. 取得项目 URL 和公开 anon/publishable key，设置为 GitHub 仓库 **Settings → Secrets and variables → Actions → Variables** 中的 `VITE_SUPABASE_URL`、`VITE_SUPABASE_ANON_KEY`。设置 `VITE_SUPABASE_REDIRECT_URL` 为上面的 Pages 地址。
-5. 重新运行 **Deploy to GitHub Pages**。未提供这些变量时，网站仍可浏览内置参考资料，但登录与云端历史不可用。
-
-## GitHub Pages 与 Vercel
-
-1. 在 Vercel 导入此仓库并部署 Express API；设置 `DEEPSEEK_API_KEY`，并将 `ALLOWED_ORIGINS` 设为 `https://samwu4009-glitch.github.io`。不要将 AI 密钥放入前端或 GitHub Actions 变量。
-2. 在 GitHub 仓库 **Settings → Pages** 中选择 **GitHub Actions** 作为部署来源。
-3. 在仓库 **Settings → Secrets and variables → Actions → Variables** 中设置 `VITE_API_BASE_URL` 为 Vercel API 根 URL；如需历史功能，也按上节添加 Supabase 变量。
-4. 重新运行 Pages 工作流。网站地址为 `https://samwu4009-glitch.github.io/stepps-lab/`。
-
-DeepSeek 调用可能产生费用。网站的传播分数和改写文本属于 AI 辅助建议，不保证传播效果；请勿输入不应发送给第三方 AI 服务的敏感内容。
+如果没有配置 `VITE_API_BASE_URL`，网站会以示例模式运行。API 对每个 IP 限制每分钟最多 10 次 AI 请求；模型调用可能产生费用。请勿向 AI 服务发送不应交由第三方处理的敏感内容。
